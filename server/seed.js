@@ -1,4 +1,6 @@
 require('dotenv').config();
+const dns = require('dns');
+try { dns.setServers(['8.8.8.8', '8.8.4.4']); } catch (e) {}
 const mongoose = require('mongoose');
 const User = require('./models/User');
 const Vehicle = require('./models/Vehicle');
@@ -48,29 +50,31 @@ const seedData = async () => {
 
     console.log('Creating 60 vehicles...');
     
-    const brands = ['Toyota', 'Honda', 'Hyundai', 'Ford', 'Tata', 'Mahindra', 'Kia', 'Maruti Suzuki', 'Royal Enfield', 'Bajaj'];
+    const brands = ['Toyota', 'Honda', 'Hyundai', 'Ford', 'Tata', 'Mahindra', 'Kia', 'Maruti Suzuki', 'Royal Enfield', 'Bajaj', 'BMW', 'Mercedes'];
     const models = {
-      'car': ['Camry', 'City', 'Verna', 'Mustang', 'Altroz', 'Swift', 'Baleno'],
+      'car': ['City', 'Verna', 'Ciaz'],
       'suv': ['Fortuner', 'CR-V', 'Creta', 'Endeavour', 'Harrier', 'Scorpio', 'Seltos'],
-      'bike': ['Classic 350', 'Pulsar', 'Duke 390', 'Ninja', 'Himalayan'],
-      'truck': ['Ace Gold', 'Bolero Pik-Up', 'Super Ace'],
-      'van': ['Eeco', 'Omni', 'Winger']
+      'sedan': ['Camry', 'Accord', 'Octavia', 'Virtus'],
+      'luxury': ['Mustang', 'BMW 3 Series', 'Mercedes C-Class', 'Audi A4'],
+      'hatchback': ['Swift', 'Baleno', 'i20', 'Altroz', 'Polo'],
+      'bike': ['Classic 350', 'Pulsar', 'Duke 390', 'Ninja', 'Himalayan']
     };
     const imagesMap = {
       'car': '/vehicles/car1.jpg',
       'suv': '/vehicles/suv1.jpg',
-      'bike': '/vehicles/bike1.jpg',
-      'truck': '/vehicles/truck1.jpg',
-      'van': '/vehicles/car2.jpg'
+      'sedan': '/vehicles/car2.jpg',
+      'luxury': '/vehicles/bmw.jpg',
+      'hatchback': '/vehicles/car1.jpg',
+      'bike': '/vehicles/bike1.jpg'
     };
     
     const cities = ['Mumbai', 'Delhi', 'Bengaluru', 'Pune', 'Hyderabad', 'Chennai'];
     const fuelTypes = ['petrol', 'diesel', 'electric', 'hybrid', 'cng'];
 
     const vehiclesData = [];
+    const categories = ['car', 'suv', 'sedan', 'luxury', 'hatchback', 'bike'];
     
     for (let i = 0; i < 60; i++) {
-      const categories = ['car', 'suv', 'bike', 'truck', 'van'];
       const category = categories[Math.floor(Math.random() * categories.length)];
       const brand = brands[Math.floor(Math.random() * brands.length)];
       const modelList = models[category];
@@ -78,11 +82,12 @@ const seedData = async () => {
       const year = Math.floor(Math.random() * (2024 - 2015 + 1)) + 2015;
       
       const isBike = category === 'bike';
-      const seats = isBike ? 2 : (category === 'suv' || category === 'van' ? 7 : (category === 'truck' ? 2 : 5));
-      const basePrice = isBike ? 800 : (category === 'suv' ? 3000 : 1500);
+      const seats = isBike ? 2 : (category === 'suv' ? 7 : 5);
+      const basePrice = isBike ? 800 : (category === 'suv' ? 3000 : (category === 'luxury' ? 5000 : 1500));
       const pricePerDay = basePrice + Math.floor(Math.random() * 1000);
 
       vehiclesData.push({
+        owner: admin._id,
         title: `${brand} ${model} ${year}`,
         description: `A well-maintained ${category} perfect for your next trip. Regularly serviced and in excellent condition.`,
         category: category,
@@ -94,7 +99,7 @@ const seedData = async () => {
         seats: seats,
         pricePerDay: pricePerDay,
         images: [
-          { url: imagesMap[category], publicId: `mock_${i}` }
+          { url: imagesMap[category] || '/vehicles/car1.jpg', publicId: `mock_${i}` }
         ],
         location: { 
           address: `${Math.floor(Math.random() * 100)} Main St`, 
