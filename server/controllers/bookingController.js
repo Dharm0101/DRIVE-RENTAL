@@ -218,7 +218,7 @@ const confirmBooking = async (req, res, next) => {
     await booking.populate(bookingPopulate);
 
     await Notification.create({
-      user: booking.customer,
+      user: booking.customer._id || booking.customer,
       type: 'booking',
       title: 'Booking Confirmed',
       message: `Your booking for "${booking.vehicle.title}" has been confirmed.`,
@@ -259,7 +259,8 @@ const cancelBooking = async (req, res, next) => {
     }
 
     const userId = req.user._id.toString();
-    const isCustomer = booking.customer.toString() === userId;
+    const customerId = booking.customer?._id?.toString() || booking.customer?.toString();
+    const isCustomer = customerId === userId;
     const isAdmin = req.user.role === 'admin';
     const isOwner = isVehicleOwner(req, booking);
 
@@ -287,7 +288,7 @@ const cancelBooking = async (req, res, next) => {
     if (isAdmin || isOwner) {
       // Send booking rejected notification
       await Notification.create({
-        user: booking.customer,
+        user: booking.customer._id || booking.customer,
         type: 'booking',
         title: 'Booking Rejected',
         message: `Your booking for "${booking.vehicle.title}" has been rejected by the owner.`,
@@ -297,7 +298,7 @@ const cancelBooking = async (req, res, next) => {
       // Send refund notification if the customer had paid
       if (wasPaid) {
         await Notification.create({
-          user: booking.customer,
+          user: booking.customer._id || booking.customer,
           type: 'payment',
           title: 'Refund Initiated',
           message: `Your payment of ₹${booking.totalAmount.toLocaleString('en-IN')} for "${booking.vehicle.title}" will be refunded to your original payment method.`,

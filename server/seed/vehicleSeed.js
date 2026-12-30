@@ -65,7 +65,7 @@ const vehicles = [
   {
     title: 'Toyota Innova Crysta',
     description: 'The ultimate family MVP for comfortable long drives.',
-    category: 'van',
+    category: 'suv',
     brand: 'Toyota',
     model: 'Innova Crysta',
     year: 2021,

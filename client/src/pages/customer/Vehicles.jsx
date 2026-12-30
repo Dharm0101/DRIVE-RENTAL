@@ -12,7 +12,7 @@ import Spinner from '../../components/common/Spinner';
 const Vehicles = () => {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { vehicles, loading, page, pages, total } = useSelector((state) => state.vehicle);
+  const { vehicles, loading, error, page, pages, total } = useSelector((state) => state.vehicle);
   
   const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(searchParams.get('page') || '1');
@@ -117,6 +117,13 @@ const Vehicles = () => {
               <div className="flex justify-center items-center h-64">
                 <Spinner size="lg" />
               </div>
+            ) : error ? (
+              <EmptyState
+                title="Unable to load vehicles"
+                description={error}
+                actionLabel="Retry"
+                onAction={() => dispatch(getVehicles(Object.fromEntries(searchParams)))}
+              />
             ) : vehicles.length > 0 ? (
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">

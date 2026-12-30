@@ -78,7 +78,7 @@ const Home = () => {
   const { vehicles, loading } = useSelector((state) => state.vehicle);
 
   useEffect(() => {
-    dispatch(getVehicles({ limit: 6, sort: '-rating' }));
+    dispatch(getVehicles({ limit: 6, sort: '-averageRating' }));
   }, [dispatch]);
 
   const handleSearch = (e) => {

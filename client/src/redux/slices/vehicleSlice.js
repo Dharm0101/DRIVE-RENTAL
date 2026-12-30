@@ -12,6 +12,9 @@ export const getVehicles = createAsyncThunk(
     try {
       const queryString = new URLSearchParams(params).toString();
       const { data } = await api.get(`/vehicles?${queryString}`);
+      if (!data || typeof data !== 'object' || (!data.data?.vehicles && !Array.isArray(data.vehicles))) {
+        return rejectWithValue('Invalid API response. Please check that the backend API URL is configured correctly.');
+      }
       return data;
     } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to fetch vehicles'));

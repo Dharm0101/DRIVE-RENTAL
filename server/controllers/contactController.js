@@ -77,7 +77,7 @@ exports.submitContactMessage = async (req, res, next) => {
       await Notification.insertMany(notificationsToCreate);
     }
 
-    res.status(201).json(new ApiResponse(201, { contactMessage }, 'Message sent successfully'));
+    res.status(201).json(new ApiResponse(201, 'Message sent successfully', { contactMessage }));
   } catch (error) {
     next(error);
   }

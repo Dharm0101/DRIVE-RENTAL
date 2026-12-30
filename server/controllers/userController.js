@@ -65,12 +65,16 @@ const getUser = async (req, res, next) => {
     }
 
     // Get vehicle and booking counts for this user
-    const [vehicleCount, bookingCount] = await Promise.all([
-      Vehicle.countDocuments({ owner: user._id }),
-      Booking.countDocuments({
-        $or: [{ customer: user._id }, { owner: user._id }],
+    const ownedVehicleIds = await Vehicle.find({ owner: user._id }).distinct('_id');
+    const [vehicleCount, bookingCount] = [
+      ownedVehicleIds.length,
+      await Booking.countDocuments({
+        $or: [
+          { customer: user._id },
+          ...(ownedVehicleIds.length ? [{ vehicle: { $in: ownedVehicleIds } }] : []),
+        ],
       }),
-    ]);
+    ];
 
     res.status(200).json({
       success: true,
@@ -177,7 +181,7 @@ const getDashboardStats = async (req, res, next) => {
 
     // Total vehicles by approval status
     const vehiclesByStatus = await Vehicle.aggregate([
-      { $group: { _id: '$isApproved', count: { $sum: 1 } } },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
     ]);
 
     // Total bookings by status

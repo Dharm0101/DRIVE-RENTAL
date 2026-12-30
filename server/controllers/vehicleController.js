@@ -104,7 +104,7 @@ const createVehicle = async (req, res, next) => {
       images,
       location,
       features: parsedFeatures,
-      owner: req.user.role === 'owner' ? req.user._id : req.body.owner,
+      owner: req.user.role === 'owner' ? req.user._id : req.body.owner || req.user._id,
       status: 'approved',
       isAvailable: true,
     });
@@ -134,7 +134,9 @@ const getVehicles = async (req, res, next) => {
 
     const filter = {
       isAvailable: true,
-      $or: [{ status: 'approved' }, { status: { $exists: false } }],
+      $and: [
+        { $or: [{ status: 'approved' }, { status: { $exists: false } }] },
+      ],
     };
 
     if (category) filter.category = category;
@@ -149,12 +151,14 @@ const getVehicles = async (req, res, next) => {
     }
 
     if (search) {
-      filter.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { brand: { $regex: search, $options: 'i' } },
-        { model: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-      ];
+      filter.$and.push({
+        $or: [
+          { title: { $regex: search, $options: 'i' } },
+          { brand: { $regex: search, $options: 'i' } },
+          { model: { $regex: search, $options: 'i' } },
+          { description: { $regex: search, $options: 'i' } },
+        ],
+      });
     }
 
     const page = parseInt(pageQuery, 10) || 1;
